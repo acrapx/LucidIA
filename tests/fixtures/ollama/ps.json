@@ -1,0 +1,17 @@
+{
+  "case": "ps",
+  "ollama_version": "0.40.6",
+  "model": "gemma4:latest",
+  "captured_at": "2026-11-04T14:48:49+00:00",
+  "through": "http://127.0.0.1:9185",
+  "request": {
+    "method": "GET",
+    "path": "/api/ps",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": "{\"models\":[{\"name\":\"gemma4:latest\",\"model\":\"gemma4:latest\",\"size\":3253605497,\"digest\":\"9ec987e7d0683d0f26056754a4e7c8dfec07f443f1b16b4cc70ebc676466aed5\",\"details\":{\"parent_model\":\"\",\"format\":\"gguf\",\"family\":\"gemma4\",\"families\":[\"gemma4\",\"clip\"],\"parameter_size\":\"8.0B\",\"quantization_level\":\"Q4_K_M\"},\"expires_at\":\"2026-11-04T15:53:49.48474217+01:00\",\"size_vram\":3253605497,\"context_length\":4096,\"runner\":\"llamacpp\"}]}"
+  }
+}

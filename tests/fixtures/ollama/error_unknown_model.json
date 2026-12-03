@@ -1,0 +1,31 @@
+{
+  "case": "error_unknown_model",
+  "ollama_version": "0.40.6",
+  "model": "gemma4:latest",
+  "captured_at": "2026-11-04T14:48:49+00:00",
+  "through": "http://127.0.0.1:9185",
+  "request": {
+    "method": "POST",
+    "path": "/api/chat",
+    "body": {
+      "model": "no-such-model:latest",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Le cache KV sert à"
+        }
+      ],
+      "stream": false,
+      "options": {
+        "num_predict": 8,
+        "temperature": 0,
+        "seed": 42
+      }
+    }
+  },
+  "response": {
+    "status": 404,
+    "content_type": "application/json; charset=utf-8",
+    "body": "{\"error\":\"model 'no-such-model:latest' not found\"}"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "case": "version",
+  "ollama_version": "0.40.6",
+  "model": "gemma4:latest",
+  "captured_at": "2026-11-04T14:48:48+00:00",
+  "through": "http://127.0.0.1:9185",
+  "request": {
+    "method": "GET",
+    "path": "/api/version",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": "{\"version\":\"0.40.6\"}"
+  }
+}

@@ -1,0 +1,101 @@
+/* LucidIA design system (IA/PLAN_REFONTE.md): one set of tokens for every page, as Tailwind theme values.
+   Colours only through these names (bg-ink, text-fog, border-line...); type sizes only from the scale. */
+@import "tailwindcss";
+
+@theme {
+  /* a teal ink, quiet; amber is the one loud thing (what needs a look) */
+  --color-ink: #121719;       /* page */
+  --color-slate: #192124;     /* bars, inspector */
+  --color-ridge: #24302f;     /* hover, selected row */
+  --color-line: #2c3a3a;      /* separators */
+  --color-paper: #dfe6e3;     /* text */
+  --color-fog: #8c9c9a;       /* secondary text */
+  --color-lucid: #8fd6c9;     /* selection, focus, current page */
+  --color-live: #6cc58a;      /* state: active */
+  --color-idle: #7d8b8c;      /* state: inactive */
+  --color-off: #c46f6f;       /* state: disabled, errors */
+  --color-check: #e8a640;     /* state: problem */
+  --color-pit: #0b0f10;       /* the reader's frame: darker than the page */
+
+  /* the network map: one colour per kind of thing, the lines take the colour of where they go */
+  --color-map-cloud: #58a6ff;
+  --color-map-local: #3fb950;
+  --color-map-data: #d29922;
+  --color-map-harness: #bc8cff;
+  --color-map-program: #f778ba;
+  --color-map-iface: #e8d44d;
+  --color-map-gw: #39c5bb;
+
+  /* one sans for the interface, mono for data only (versions, paths, ids) */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --text-meta: 12px;
+  --text-dense: 13px;
+  --text-body: 14px;
+  --text-lead: 16px;
+  --text-title: 20px;
+  --radius-sm: 4px;
+}
+
+:root {
+  /* the calls of the last seconds on the network map, one colour per harness: routed ones, others, not known yet,
+     the pages' reads (pages/system/netmap.ts reads them) */
+  --pkt-1: #ff5fa2; --pkt-2: #ffe066; --pkt-3: #b794ff; --pkt-4: #ff8c5a;
+  --pkt-x1: #a3e635; --pkt-x2: #f472b6; --pkt-x3: #fb7185; --pkt-x4: #facc15;
+  --pkt-unknown: #f1f5f9;
+  --pkt-reads: #22d3ee;
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-ridge) transparent; }
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font: 400 var(--text-body) / 1.45 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--color-lucid); outline-offset: 1px; }
+  input[type="checkbox"] { accent-color: var(--color-lucid); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+}
+
+@layer components {
+  /* a state: a mark, never a section (analysis/states.py) */
+  .dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; }
+  .dot[data-state="active"] { background: var(--color-live); }
+  .dot[data-state="inactive"] { border: 1.5px solid var(--color-idle); }
+  .dot[data-state="disabled"] { width: 10px; border-radius: 0; background: var(--color-off); clip-path: polygon(0 40%, 100% 40%, 100% 60%, 0 60%); }
+  .dot[data-state="problem"] { width: 7px; height: 7px; border-radius: 1px; background: var(--color-check); transform: rotate(45deg); }
+
+  /* code and file lines, numbered; marked lines in amber */
+  .code { overflow: auto; background: var(--color-ink); border: 1px solid var(--color-line); border-radius: 4px; font: var(--text-meta) / 1.55 var(--font-mono); }
+  .code .line { display: grid; grid-template-columns: 48px 1fr; }
+  .code .ln { padding-right: 8px; text-align: right; color: var(--color-fog); user-select: none; border-right: 1px solid var(--color-line); }
+  .code .lt { padding-left: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .code .marked { background: rgb(232 166 64 / 0.08); }
+  .code .marked .ln { color: var(--color-check); }
+
+  .skeleton { height: 32px; margin: 4px 16px; border-radius: 4px; background: linear-gradient(90deg, var(--color-slate), var(--color-ridge), var(--color-slate)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .fresh { animation: fresh 1.5s ease-out; }
+  @keyframes fresh { from { background: rgb(143 214 201 / 0.22); } }
+}
+
+/* Printing a page (Stats › Export PDF): A4, light ink, only the content. The tokens turn light, so every page prints
+   with its own classes; the columns of the shell become one flow. Unlayered: it wins over the theme. */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  :root {
+    --color-ink: #fff; --color-slate: #f4f6f6; --color-ridge: #e3e8e8; --color-line: #d3dbdb; --color-pit: #fff;
+    --color-paper: #111; --color-fog: #555; --color-lucid: #1f7f70;
+  }
+  html, body, #root { height: auto !important; }
+  [data-print="hide"], [data-separator] { display: none !important; }
+  [data-group], [data-panel], main { display: block !important; height: auto !important; width: auto !important; overflow: visible !important; flex: none !important; }
+  .break-inside-avoid { break-inside: avoid; }
+}

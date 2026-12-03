@@ -1,0 +1,1 @@
+{"checkpoint_version":1,"compaction_count":0,"context":{"messages":[]},"last_finished_turn_id":"turn-fc9aad7301868613d14b6f79ac738503","last_reported_context_tokens":1290,"notifications":[],"turn":{"outcome":{"output":[{"text":"Done: the file says hello.","type":"text"}],"type":"completed"},"turn_id":"turn-fc9aad7301868613d14b6f79ac738503","type":"terminal"}}

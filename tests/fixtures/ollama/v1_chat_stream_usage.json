@@ -1,0 +1,32 @@
+{
+  "case": "v1_chat_stream_usage",
+  "ollama_version": "0.40.6",
+  "model": "gemma4:latest",
+  "captured_at": "2026-11-04T14:48:49+00:00",
+  "through": "http://127.0.0.1:9185",
+  "request": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "body": {
+      "model": "gemma4:latest",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Le cache KV sert à"
+        }
+      ],
+      "max_tokens": 8,
+      "temperature": 0,
+      "seed": 42,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "text/event-stream",
+    "body": "data: {\"id\":\"chatcmpl-458\",\"object\":\"chat.completion.chunk\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\",\"reasoning\":\"Here\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-458\",\"object\":\"chat.completion.chunk\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"reasoning\":\"'\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-458\",\"object\":\"chat.completion.chunk\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"reasoning\":\"s\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-458\",\"object\":\"chat.completion.chunk\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"reasoning\":\" a\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-458\",\"object\":\"chat.completion.chunk\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"reasoning\":\" thinking\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-458\",\"object\":\"chat.completion.chunk\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"length\"}]}\n\ndata: {\"id\":\"chatcmpl-458\",\"object\":\"chat.completion.chunk\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[],\"usage\":{\"prompt_tokens\":21,\"prompt_tokens_details\":{\"cached_tokens\":16},\"completion_tokens\":8,\"total_tokens\":29},\"timings\":{\"prompt_n\":21,\"prompt_ms\":15,\"prompt_per_token_ms\":0.7142857142857143,\"prompt_per_second\":1400,\"predicted_n\":8,\"predicted_ms\":45,\"predicted_per_token_ms\":5.625,\"predicted_per_second\":177.77777777777777}}\n\ndata: [DONE]\n\n"
+  }
+}

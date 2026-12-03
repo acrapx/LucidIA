@@ -1,0 +1,28 @@
+{
+  "case": "v1_chat",
+  "ollama_version": "0.40.6",
+  "model": "gemma4:latest",
+  "captured_at": "2026-11-04T14:48:49+00:00",
+  "through": "http://127.0.0.1:9185",
+  "request": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "body": {
+      "model": "gemma4:latest",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Le cache KV sert à"
+        }
+      ],
+      "max_tokens": 8,
+      "temperature": 0,
+      "seed": 42
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"id\":\"chatcmpl-288\",\"object\":\"chat.completion\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\",\"reasoning\":\"Here's a thinking\"},\"finish_reason\":\"length\"}],\"usage\":{\"prompt_tokens\":21,\"prompt_tokens_details\":{\"cached_tokens\":16},\"completion_tokens\":8,\"total_tokens\":29}}\n"
+  }
+}

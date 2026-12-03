@@ -1,0 +1,15 @@
+{
+ "session_id": "97807eaf-fb50-ee2b-9bdc-b10d0994838d",
+ "identity": {
+  "depth": 0,
+  "kind": "root",
+  "parent_session_id": null,
+  "root_session_id": "97807eaf-fb50-ee2b-9bdc-b10d0994838d",
+  "session_id": "97807eaf-fb50-ee2b-9bdc-b10d0994838d"
+ },
+ "session_metadata": {
+  "active_model": "fake",
+  "agent_name": "auto-approve",
+  "cwd": "/home/user/lab/work"
+ }
+}

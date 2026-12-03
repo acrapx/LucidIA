@@ -1,0 +1,136 @@
+/* The network map (netmap.ts). Its colours come from the design tokens: the
+   names below are the map's own, set from the theme (app.css), one colour per kind of thing. */
+.net-holder, .net-legend {
+  --bg: var(--color-ink); --panel: var(--color-slate); --panel-2: var(--color-ridge); --border: var(--color-line); --grid: var(--color-line);
+  --text: var(--color-paper); --muted: var(--color-fog);
+  --accent: var(--color-map-cloud); --green: var(--color-map-local); --orange: var(--color-map-data); --red: var(--color-off); --purple: var(--color-map-harness);
+  --c-harness: var(--color-map-harness); --c-program: var(--color-map-program); --c-iface: var(--color-map-iface); --c-lucidia: var(--color-map-data);
+  --c-gw: var(--color-map-gw); --c-server: var(--color-map-local); --c-net: var(--color-map-cloud);
+}
+.net-holder { overflow-x: auto; }
+.net-map { display: block; }  /* drawn at its own size (width, height): never scaled, its lines stay sharp */
+.net-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; color: var(--muted); font-size: var(--text-meta); }
+.net-key { display: inline-flex; align-items: center; gap: 7px; }
+.net-key i { display: inline-block; width: 18px; height: 2px; border-radius: 1px; background: currentColor; }
+.net-key.net-cloud i { background: var(--accent); }
+.net-key.net-local i { background: var(--green); }
+.net-key.net-data i { background: var(--orange); }
+.net-zone { fill: color-mix(in srgb, var(--panel) 35%, transparent); stroke: var(--border); stroke-dasharray: 6 5; }
+.net-zone-out { fill: color-mix(in srgb, var(--accent) 4%, transparent); }
+.net-zone-label { fill: var(--muted); font: 600 10px system-ui, sans-serif; letter-spacing: .12em; }
+.net-card { fill: var(--panel); stroke: var(--border); }
+.net-proxy-frame { fill: color-mix(in srgb, var(--orange) 5%, var(--panel)); stroke: color-mix(in srgb, var(--orange) 50%, var(--border)); }
+.net-listen .net-card { fill: var(--bg); stroke: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.net-bar { fill: var(--muted); }
+.net-client .net-bar { fill: var(--purple); }
+/* a consumer of a gateway its logs name: not set up by LucidIA, seen calling it */
+.net-consumer .net-card { stroke-dasharray: 4 3; }
+.net-consumer .net-bar { fill: var(--color-map-gw); }
+.net-listen .net-bar { fill: var(--accent); }
+.net-target .net-bar { fill: var(--green); }
+.net-listen.net-flow-local .net-bar { fill: var(--green); }
+.net-listen.net-flow-local .net-card { stroke: color-mix(in srgb, var(--green) 40%, var(--border)); }
+.net-store .net-bar { fill: var(--orange); }
+.net-node.net-lit .net-sub { fill: var(--green); }
+.net-node.net-bad .net-card { stroke: var(--red); stroke-width: 1.6; }
+.net-node.net-bad .net-sub, .net-node.net-bad .net-bar { fill: var(--red); }
+.net-title { fill: var(--color-paper); font: 600 13px system-ui, sans-serif; }
+.net-frame-box { fill: color-mix(in srgb, var(--panel) 45%, transparent); stroke: var(--border); stroke-width: 1.2; }
+.net-frame-label { fill: var(--muted); font: 650 10px system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.net-frame-harness .net-frame-box { stroke: color-mix(in srgb, var(--purple) 45%, var(--border)); fill: color-mix(in srgb, var(--purple) 4%, transparent); }
+.net-frame-harness .net-frame-label { fill: color-mix(in srgb, var(--purple) 75%, var(--muted)); }
+.net-frame-iface .net-frame-box { stroke: color-mix(in srgb, var(--c-iface) 40%, var(--border)); fill: color-mix(in srgb, var(--c-iface) 3%, transparent); }
+.net-frame-iface .net-frame-label { fill: color-mix(in srgb, var(--c-iface) 75%, var(--muted)); }
+.net-provider .net-bar { fill: var(--c-net); }
+.net-listen.net-flow-gw .net-bar { fill: var(--c-gw); }
+.net-listen.net-flow-gw .net-card { stroke: color-mix(in srgb, var(--c-gw) 40%, var(--border)); }
+.net-listen.net-flow-gw.net-lit .net-card { fill: color-mix(in srgb, var(--c-gw) 10%, var(--bg)); }
+.net-link.net-gw { color: var(--c-gw); }
+.net-head.net-gw { fill: var(--c-gw); }
+.net-link.net-iface { color: var(--c-iface); }
+.net-head.net-iface { fill: var(--c-iface); }
+.net-key.net-gw i { background: var(--c-gw); }
+.net-key.net-iface i { background: var(--c-iface); }
+.net-iface rect { fill: color-mix(in srgb, var(--c-iface) 7%, var(--bg)); stroke: color-mix(in srgb, var(--c-iface) 45%, var(--border)); }
+.net-iface text { fill: var(--color-paper); font: 600 11px system-ui, sans-serif; }
+.net-iface.net-iface-on rect { stroke: var(--c-iface); fill: color-mix(in srgb, var(--c-iface) 18%, var(--bg)); filter: drop-shadow(0 0 5px var(--c-iface)); }
+.net-iface-line.net-iface-on path { stroke-width: 2.4; filter: drop-shadow(0 0 3px var(--c-iface)); }
+.net-frame-gateway .net-frame-box { stroke: color-mix(in srgb, var(--color-map-gw) 45%, var(--border)); fill: color-mix(in srgb, var(--color-map-gw) 4%, transparent); }
+.net-frame-gateway .net-frame-label { fill: color-mix(in srgb, var(--color-map-gw) 75%, var(--muted)); }
+.net-frame-server .net-frame-box { stroke: color-mix(in srgb, var(--green) 40%, var(--border)); fill: color-mix(in srgb, var(--green) 3%, transparent); }
+.net-frame-server .net-frame-label { fill: color-mix(in srgb, var(--green) 70%, var(--muted)); }
+.net-frame-data .net-frame-box { stroke: color-mix(in srgb, var(--orange) 40%, var(--border)); fill: color-mix(in srgb, var(--orange) 3%, transparent); }
+.net-frame-data .net-frame-label { fill: color-mix(in srgb, var(--orange) 70%, var(--muted)); }
+.net-proxy-label { fill: color-mix(in srgb, var(--orange) 80%, var(--muted)); }
+.net-layer rect { fill: color-mix(in srgb, currentColor 6%, var(--bg)); stroke: color-mix(in srgb, currentColor 35%, var(--border)); }
+.net-layer-name { fill: var(--color-paper); font: 600 11px system-ui, sans-serif; }
+.net-layer-kind { fill: var(--muted); font: 10px var(--font-mono); letter-spacing: .06em; }
+.net-layer.net-layer-on rect { stroke: currentColor; stroke-dasharray: none; fill: color-mix(in srgb, currentColor 16%, var(--bg));
+  filter: drop-shadow(0 0 4px currentColor); animation: net-layer 1.8s ease-in-out infinite; }
+.net-layer.net-layer-on .net-layer-name { fill: var(--color-paper); }
+@keyframes net-layer { 50% { filter: drop-shadow(0 0 9px currentColor); } }
+@media (prefers-reduced-motion: reduce) { .net-layer.net-layer-on rect { animation: none; } }
+.net-model { fill: var(--color-paper); font: 11px var(--font-mono); }
+.net-note { fill: var(--muted); font: italic 11px var(--font-mono); }
+.net-sub { fill: var(--muted); font: 11px var(--font-mono); }
+.net-sub.net-on { fill: var(--accent); }
+.net-link path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: butt; stroke-linejoin: miter; }
+.net-link.net-cloud { color: var(--accent); }
+.net-link.net-local { color: var(--green); }
+.net-link.net-data { color: var(--orange); }
+.net-link.net-ready path { stroke-opacity: .7; }
+.net-link.net-live path { filter: drop-shadow(0 0 3px currentColor); }
+.net-link.net-still path { stroke-opacity: .3; }
+.net-link.net-broken { color: var(--red); } .net-link.net-broken path { stroke-dasharray: 6 4; }
+.net-link.net-dead { color: var(--muted); } .net-link.net-dead path { stroke-opacity: .4; stroke-dasharray: 2 4; }
+.net-head.net-cloud { fill: var(--accent); }
+.net-head.net-local { fill: var(--green); }
+.net-head.net-data { fill: var(--orange); }
+.net-head.net-broken { fill: var(--red); }
+.net-head.net-dead { fill: var(--muted); fill-opacity: .4; }
+.net-label { fill: var(--muted); font: 10.5px var(--font-mono); }
+.net-gateway .net-card { fill: color-mix(in srgb, var(--color-map-gw) 8%, var(--panel)); stroke: color-mix(in srgb, var(--color-map-gw) 55%, var(--border)); }
+.net-gateway .net-bar { fill: var(--color-map-gw); }
+.net-lit .net-card { stroke-width: 1.6; }
+.net-listen.net-lit .net-card { fill: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
+.net-listen.net-flow-local.net-lit .net-card { fill: color-mix(in srgb, var(--green) 10%, var(--bg)); }
+.net-idle { opacity: .7; }
+.net-idle .net-card { stroke-dasharray: 4 3; }
+.net-node.net-off { opacity: .4; }
+/* hovering an interface or a harness: the way its calls take stays lit, the rest of the map fades */
+.net-map .net-node, .net-map .net-link, .net-map .net-iface, .net-map .net-layer, .net-map .net-glow, .net-map .net-comet { transition: opacity .15s; }
+.net-map.net-focus .net-node:not(.net-hl):not(.net-proxy), .net-map.net-focus .net-link:not(.net-hl), .net-map.net-focus .net-iface:not(.net-hl),
+.net-map.net-focus .net-layer:not(.net-hl), .net-map.net-focus .net-glow:not(.net-hl), .net-map.net-focus .net-comet:not(.net-hl) { opacity: .3; }
+.net-map.net-focus .net-link.net-hl path { stroke-opacity: 1; filter: drop-shadow(0 0 4px currentColor); }
+.net-map.net-focus .net-node.net-hl > .net-card, .net-map.net-focus .net-iface.net-hl rect { stroke: var(--color-lucid); stroke-width: 2; }
+.net-key.net-live i { background: var(--accent); box-shadow: 0 0 4px var(--accent); }
+.net-key.net-ready i { background: var(--accent); opacity: .7; }
+.net-key.net-still i { background: var(--accent); opacity: .3; }
+.net-key.net-broken i { background: repeating-linear-gradient(90deg, var(--red) 0 6px, transparent 6px 10px); }
+.net-key.net-dead i { background: repeating-linear-gradient(90deg, var(--muted) 0 2px, transparent 2px 6px); opacity: .6; }
+/* a call's price and tokens, rising where it reached its model, then gone (System › Running: Prices) */
+.net-fly { pointer-events: none; }
+.net-fly text { font: 600 12px var(--font-mono); fill: currentColor; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round;
+  opacity: 0; animation: net-fly 2.8s ease-out both; }
+@keyframes net-fly { 0% { opacity: 0; transform: translateY(6px); } 10% { opacity: 1; transform: translateY(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-48px); } }
+@keyframes net-fly-still { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .net-fly text { animation-name: net-fly-still; } }
+.net-glow { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .22; pointer-events: stroke;
+  filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 10px currentColor); animation: net-glow 1.8s ease-in-out infinite; }
+@keyframes net-glow { 50% { stroke-opacity: .42; } }
+.net-comet { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 9 91; stroke-opacity: .95;
+  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 8px currentColor); animation: net-comet 1.6s linear infinite; pointer-events: none; }
+@keyframes net-comet { from { stroke-dashoffset: 9; } to { stroke-dashoffset: -91; } }
+@media (prefers-reduced-motion: reduce) { .net-glow, .net-comet { animation: none; } .net-comet { display: none; } }
+.net-key-sep { width: 1px; height: 12px; background: var(--border); }
+.net-key.net-pkt-key i { width: 18px; height: 5px; border-radius: 3px; opacity: .9; box-shadow: 0 0 6px currentColor; }
+/* a box that leads somewhere (its settings, its routing, Data, Prices): the hand, and its outline lit on hover */
+.net-go { cursor: pointer; }
+.net-go:hover > .net-card, .net-go:focus-visible > .net-card { stroke: var(--color-lucid); stroke-width: 2; }
+.net-iface.net-go:hover rect { stroke: var(--color-lucid); }
+.net-proxy.net-go:hover > .net-proxy-frame { stroke: var(--color-lucid); }
+.net-go:focus { outline: none; }
+/* the edge between THIS MACHINE and INTERNET: dragged to share the width between them */
+.net-split { fill: transparent; cursor: col-resize; }
+.net-split:hover { fill: color-mix(in srgb, var(--color-lucid) 30%, transparent); }
+body.dragging, body.dragging * { cursor: col-resize !important; user-select: none; }

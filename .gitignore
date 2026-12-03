@@ -1,0 +1,64 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Build and packaging. The dashboard's pages, built by `npm run build` into src/lucidia/dashboard/dist/, are committed:
+# LucidIA runs without Node, which is needed only to change the pages.
+/build/
+/dist/
+*.egg-info/
+.eggs/
+node_modules/
+*.tsbuildinfo
+.vite/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Captured data: LucidIA writes it to ~/.local/share/lucidia/, never here. These guard against a copy left in the
+# project: prompts, answers, tokens and keys seen on the wire.
+data/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.mitm
+flows/
+snapshots/
+*.log
+*.log.[0-9]
+*.pid
+
+# Secrets
+.env
+.env.*
+secrets.json
+*.pem
+*.key
+
+# Browser automation artifacts (screenshots of the dashboard show real captured data)
+.playwright-mcp/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/

@@ -1,0 +1,52 @@
+{
+  "case": "chat_tools",
+  "ollama_version": "0.40.6",
+  "model": "gemma4:latest",
+  "captured_at": "2026-11-04T14:48:49+00:00",
+  "through": "http://127.0.0.1:9185",
+  "request": {
+    "method": "POST",
+    "path": "/api/chat",
+    "body": {
+      "model": "gemma4:latest",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Quel temps fait-il à Brest ?"
+        }
+      ],
+      "stream": false,
+      "options": {
+        "num_predict": 64,
+        "temperature": 0,
+        "seed": 42
+      },
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "description": "Current weather of a city",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "city": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "city"
+              ]
+            }
+          }
+        }
+      ],
+      "think": false
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "body": "{\"model\":\"gemma4:latest\",\"created_at\":\"2026-11-04T14:48:49.200839929Z\",\"message\":{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"call_4044mp81\",\"function\":{\"index\":0,\"name\":\"get_weather\",\"arguments\":{\"city\":\"Brest\"}}}]},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":122038157,\"load_duration\":328644,\"prompt_eval_count\":64,\"prompt_eval_cached_count\":0,\"prompt_eval_duration\":22390000,\"eval_count\":16,\"eval_duration\":97784000}"
+  }
+}

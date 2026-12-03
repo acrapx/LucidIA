@@ -1,0 +1,9 @@
+[[hooks]]
+name = "log-tools"
+type = "post_tool"
+command = "true"
+
+[[hooks]]
+name = "ctx"
+type = "session_start"
+command = "echo '{\"hook_specific_output\": {\"additional_context\": \"Lab context line\"}}'"

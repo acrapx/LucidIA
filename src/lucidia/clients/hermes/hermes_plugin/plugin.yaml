@@ -1,0 +1,30 @@
+name: lucidia
+label: LucidIA observer
+kind: standalone
+version: 1.0.0
+author: LucidIA
+description: >
+  Writes what Hermes does into one JSON-lines file per session ($HERMES_HOME/lucidia/sessions/<id>.jsonl), at the
+  moment it happens, for LucidIA to read: the turn's prompt, each request it sends (its system prompt and tools once
+  per shape, a hash of its last message), the reply, each tool's result, the end of the turn, subagents, skills,
+  approvals, auxiliary calls. Observer only: it changes nothing Hermes sends or does, and never blocks the loop.
+  Installed and removed by `lucidia harness plugin install|remove hermes`.
+requires_hermes: ">=0.22.0"
+provides_tools: []
+provides_hooks:
+  - on_session_start
+  - pre_llm_call
+  - pre_api_request
+  - post_api_request
+  - api_request_error
+  - post_tool_call
+  - pre_auxiliary_call
+  - post_auxiliary_call
+  - on_session_end
+  - on_session_finalize
+  - on_session_reset
+  - subagent_start
+  - subagent_stop
+  - on_skill_lifecycle
+  - pre_approval_request
+  - post_approval_response

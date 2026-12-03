@@ -1,0 +1,29 @@
+{
+  "case": "v1_chat_stream",
+  "ollama_version": "0.40.6",
+  "model": "gemma4:latest",
+  "captured_at": "2026-11-04T14:48:49+00:00",
+  "through": "http://127.0.0.1:9185",
+  "request": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "body": {
+      "model": "gemma4:latest",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Le cache KV sert à"
+        }
+      ],
+      "max_tokens": 8,
+      "temperature": 0,
+      "seed": 42,
+      "stream": true
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "text/event-stream",
+    "body": "data: {\"id\":\"chatcmpl-911\",\"object\":\"chat.completion.chunk\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\",\"reasoning\":\"Here\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-911\",\"object\":\"chat.completion.chunk\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"reasoning\":\"'\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-911\",\"object\":\"chat.completion.chunk\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"reasoning\":\"s\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-911\",\"object\":\"chat.completion.chunk\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"reasoning\":\" a\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-911\",\"object\":\"chat.completion.chunk\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"reasoning\":\" thinking\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-911\",\"object\":\"chat.completion.chunk\",\"created\":1793803729,\"model\":\"gemma4:latest\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"length\"}]}\n\ndata: [DONE]\n\n"
+  }
+}
