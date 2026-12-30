@@ -9,8 +9,6 @@
 
 **See what the AI on your machine is actually doing.**
 
-Which agents run, how each one reaches its model, what it sends call by call, what is installed around it, and what it all costs. One local dashboard, nothing to instrument.
-
 [![version](https://img.shields.io/badge/version-0.1.0-5eead4)](CHANGELOG.md) [![license](https://img.shields.io/badge/license-MIT-5eead4)](LICENSE) [![python](https://img.shields.io/badge/python-3.12%2B-5eead4)](pyproject.toml) [![platform](https://img.shields.io/badge/platform-Linux-5eead4)](#limits) [![status](https://img.shields.io/badge/status-public%20preview-f5a524)](#roadmap)
 
 ![The live map of the machine: harnesses, LucidIA's proxy, gateways, local servers and providers](docs/images/system-map.png)

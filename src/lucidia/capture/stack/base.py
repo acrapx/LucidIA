@@ -29,6 +29,13 @@ def home(path: str | os.PathLike | None) -> str | None:
     return "~" + text[len(str(HOME)):] if text == str(HOME) or text.startswith(str(HOME) + "/") else text
 
 
+def skill_paths(folder: Path) -> list[str]:
+    """A skill's folder for a reader, then the folder it links to: a skill shared between harnesses is often a link
+    to one folder kept elsewhere (~/.agents/skills/x -> a repository of skills). The second path joins its copies."""
+    real = folder.resolve()
+    return [home(folder)] + ([home(real)] if real != folder.absolute() else [])
+
+
 def expand(path: str) -> Path:
     return Path(os.path.expandvars(os.path.expanduser(path)))
 

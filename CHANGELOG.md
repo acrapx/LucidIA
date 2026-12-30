@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Stack.** Claude Code's skills in `~/.agents/skills`, the folder shared between harnesses, are now listed. A linked
+  skill folder also shows where it points. A skill loaded by several harnesses says which (`Also loaded by`).
+- **Stack.** A lone group (one harness, one type) folds like the others.
+- **Only what is on this machine.** System › Running and its map, and System › Routing, leave out a harness whose
+  folder is not there and a program (llama.cpp, Ollama, LiteLLM) with nothing of it here: no answer, no port, no
+  process, not on the PATH (`installed` in `/api/runtime`). A line under the rows names what is left out; a program
+  installed later appears at the next refresh. The consumption detail of the top bar lists only the providers used
+  this month.
+
 ## 0.1.0 · 2026-12-03
 
 First public preview, to try LucidIA and say what breaks.

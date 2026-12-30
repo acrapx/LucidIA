@@ -45,6 +45,20 @@ export const serviceOf = (core: Core | undefined, name: string) => core?.setting
 export const valuesOf = (core: Core | undefined, name: string): Record<string, Any> =>
   Object.fromEntries((serviceOf(core, name)?.fields ?? []).map((f: Any) => [f.key, f.value]));
 
+// What is on this machine. The pages leave out what is not: a harness whose folder is not there (core/connect.py:
+// "not installed"), a program behind a listener with nothing of it here (capture/stack/runtime.py: `installed`: no
+// answer, no port, no process, not on the PATH). Read again at each poll: a program installed later appears by itself.
+// A program a harness is routed through stays, gone or not: its way must stay visible to be changed back.
+export const installedClients = (core: Core | undefined): Any[] => (core?.live?.clients ?? []).filter((c: Any) => c.state !== "not installed");
+export function installedPrograms(core: Core | undefined): Set<string> {
+  const routed = (core?.live?.clients ?? []).map((c: Any) => String(c.path ?? c.route ?? "").split("+")[0]);
+  // before /api/runtime answers, nothing is known: every program is kept
+  if (!core?.rt?.programs) return new Set((core?.settings?.local_servers ?? []).map((s: Any) => s.id));
+  return new Set(core.rt.programs.filter((p: Any) => p.installed !== false || routed.includes(p.id)).map((p: Any) => p.id));
+}
+/** the names of what is left out, for a line under the rows: "" when nothing is */
+export const leftOut = (names: string[]) => (names.length ? `Not on this machine, not shown: ${names.join(", ")}` : "");
+
 /** a group of rows: its title fixed on top while its rows scroll */
 export function Group({ title, end, children }: { title: ReactNode; end?: ReactNode; children: ReactNode }) {
   return (

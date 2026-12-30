@@ -55,9 +55,31 @@ class RuntimeTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_program(self, sid, port, connects=False):
+    def run_program(self, sid, port, connects=False, on_path=()):
         with mock.patch.object(runtime, "_connects", return_value=connects):
-            return runtime.program(BY_ID[sid], port, proc=self.proc, ask=self.ask)
+            return runtime.program(BY_ID[sid], port, proc=self.proc, ask=self.ask,
+                                   find=lambda name: f"/usr/bin/{name}" if name in on_path else None)
+
+    def test_not_installed_when_nothing_of_it_is_here(self):
+        self.ask.side_effect = None
+        self.ask.return_value = None
+        empty = Path(self.tmp.name) / "empty"
+        (empty / "net").mkdir(parents=True)
+        with mock.patch.object(runtime, "_connects", return_value=False):
+            p = runtime.program(BY_ID["litellm"], 4001, proc=empty, ask=self.ask, find=lambda name: None)
+        self.assertEqual((p["state"], p["installed"]), ("stopped", False))
+
+    def test_installed_when_stopped_but_on_the_path(self):
+        self.ask.side_effect = None
+        self.ask.return_value = None
+        empty = Path(self.tmp.name) / "empty"
+        (empty / "net").mkdir(parents=True)
+        with mock.patch.object(runtime, "_connects", return_value=False):
+            p = runtime.program(BY_ID["ollama"], 11434, proc=empty, ask=self.ask, find=lambda name: "/usr/bin/ollama")
+        self.assertEqual((p["state"], p["installed"]), ("stopped", True))
+
+    def test_installed_when_it_runs(self):
+        self.assertTrue(self.run_program("llamacpp", 8090)["installed"])
 
     def test_listeners(self):
         found = runtime.listeners(self.proc)

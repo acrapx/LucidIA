@@ -23,7 +23,7 @@ import {
 import { StackDetail } from "./StackDetail";
 
 type Sort = { col: string; dir: 1 | -1 };
-type Kept = { by: "harness" | "type"; opened: string[]; sorts: Record<string, Sort | undefined>; filters: Record<string, Record<string, ColumnFilter>> };
+type Kept = { by: "harness" | "type"; opened: string[]; closed?: string[]; sorts: Record<string, Sort | undefined>; filters: Record<string, Record<string, ColumnFilter>> };
 const HARNESS_COL: Col = { title: "Harness", cell: "harness", value: () => "", filter: "choice", width: "minmax(110px,1.4fr)" };
 
 export function StackPage() {
@@ -73,7 +73,8 @@ function StackView({ data }: { data: Stack }) {
       ?? (path ? items.find((i) => same(i) && (i.paths ?? []).some((p) => path.endsWith(String(p).split("  ")[0].replace(/^~/, "")))) : undefined);
     if (!item && (section || name)) setQuery((name || section)!.toLowerCase());
     if (item) {
-      setKept((k) => ({ ...k, opened: [...new Set([...k.opened, `${c.id}:${nameOf(c.group(item))}`])] }));
+      const key = `${c.id}:${nameOf(c.group(item))}`;
+      setKept((k) => ({ ...k, opened: [...new Set([...k.opened, key])], closed: (k.closed ?? []).filter((x) => x !== key) }));
       setSelected(keyOf(item));
       requestAnimationFrame(() => document.querySelector(`[data-key="${CSS.escape(keyOf(item))}"]`)?.scrollIntoView({ block: "center" }));
     }
@@ -107,10 +108,13 @@ function StackView({ data }: { data: Stack }) {
   const groups = new Map<string, Item[]>();
   for (const i of shown) { const g = groupOf(i); if (!groups.has(g)) groups.set(g, []); groups.get(g)!.push(i); }
   const single = groups.size === 1;
-  const isOpen = (title: string) => single || !!query || filtered || kept.opened.includes(`${cat.id}:${title}`);
+  // a lone group starts unfolded but folds like the others: its own list, `closed`, keeps it folded
+  const isOpen = (title: string) => !!query || filtered
+    || (single ? !(kept.closed ?? []).includes(`${cat.id}:${title}`) : kept.opened.includes(`${cat.id}:${title}`));
   const toggle = (title: string) => setKept((k) => {
     const key = `${cat.id}:${title}`;
-    return { ...k, opened: k.opened.includes(key) ? k.opened.filter((x) => x !== key) : [...k.opened, key] };
+    const flip = (list: string[]) => (list.includes(key) ? list.filter((x) => x !== key) : [...list, key]);
+    return single ? { ...k, closed: flip(k.closed ?? []) } : { ...k, opened: flip(k.opened) };
   });
   const ordered: Item[] = [];  // the rows in the order drawn: ↑ ↓ follow it
   const sortedOf = (list: Item[]) => {

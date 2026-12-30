@@ -317,6 +317,11 @@ uv run lucidia stack scan              # read the AI stack of this machine now, 
 uv run lucidia stack scan --db <file>
 ```
 
+Skills shared between harnesses: `~/.agents/skills` (the Agent Skills standard) is read for Claude Code (its own
+section, `.agents`, beside `~/.claude/skills`) and for Vibe (last in its search order). A skill folder that is a link
+also gives the folder it points to. A skill several harnesses load from the same folder stays an item of each, and
+each says which others load it (`Also loaded by`). A project's `.agents/skills` is not read for Claude Code.
+
 ## Harness events (the harnesses' own logs)
 
 ```bash

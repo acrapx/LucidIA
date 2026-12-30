@@ -62,3 +62,7 @@ playwright-report/
 blob-report/
 playwright/.cache/
 playwright/.auth/
+
+# Outillage local et docs de refonte (locaux)
+.claude/
+IA/

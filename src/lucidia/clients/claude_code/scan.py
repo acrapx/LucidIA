@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 from ...contract.profile_contract import ProfileItem
 from ...parsers.harness.claude_code import SCRIPT_SUFFIXES, hook_name
 from ...capture.stack.base import HOME, env_names, env_value, existing, expand, frontmatter, home, masked, masked_args, read_json, \
-    script_purpose, version_of, which
+    script_purpose, skill_paths, version_of, which
 
 GROUP = "claude_code"
 CLAUDE_DIR = HOME / ".claude"
@@ -287,9 +287,17 @@ def _mcp_item(name: str, config: dict, scope: str, path: Path) -> ProfileItem:
 
 
 #### [skills, agents, commands] ####
+# ~/.agents/skills: the folder of the Agent Skills standard, shared between harnesses (Vibe reads it too). Claude Code
+# loads it beside ~/.claude/skills (seen on 2.1.337: a skill linked there joined a running session's listing). Its own
+# section, so a skill of the same name in ~/.claude/skills stays a separate item: which of the two wins is not known.
+# A project's .agents/skills is not read: not seen loaded.
+SHARED_SKILLS = HOME / ".agents" / "skills"
+
+
 def _skills(state: dict, projects: list[Path], plugins) -> list[ProfileItem]:
     usage = state.get("skillUsage") or {}
-    roots = [("user", CLAUDE_DIR / "skills")] + [(f"project {home(p)}", p / ".claude" / "skills") for p in projects] \
+    roots = [("user", CLAUDE_DIR / "skills"), (".agents ~/.agents/skills", SHARED_SKILLS)] \
+        + [(f"project {home(p)}", p / ".claude" / "skills") for p in projects] \
         + [(f"plugin {p['name']}", p["path"] / "skills") for p in plugins]
     items = []
     for scope, root in roots:
@@ -298,7 +306,7 @@ def _skills(state: dict, projects: list[Path], plugins) -> list[ProfileItem]:
             name = meta.get("name") or skill_file.parent.name
             counter = usage.get(name) or {}
             items.append(ProfileItem("extensions", GROUP, "skill", name, ["scan"], section=scope.split(" ")[0], scope=scope,
-                                     status="installed", paths=[home(skill_file.parent)], summary=_short(meta.get("description")),
+                                     status="installed", paths=skill_paths(skill_file.parent), summary=_short(meta.get("description")),
                                      detail={"description": meta.get("description"), "files": _count_files(skill_file.parent),
                                              # the client calls a skill by its folder name when it differs from its name
                                              **({"aliases": [skill_file.parent.name]} if skill_file.parent.name != name else {}),

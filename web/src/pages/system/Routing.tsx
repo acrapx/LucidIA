@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 import { int, when } from "@/lib/format";
 import { Fields } from "@/shell/Shell";
 import { CONN_STATE, RUNNING, exposedAddr, isGateway, listenAddr, listenerRows, wayParts, type ListenerRow } from "./netmap";
-import { DataReader, Group, Head, PathValue, Row, valuesOf, type Any } from "./parts";
+import { DataReader, Group, Head, PathValue, Row, installedClients, installedPrograms, leftOut, valuesOf, type Any } from "./parts";
 import type { Ctx } from "./SystemPage";
 
 type Way = { path: string; seen: boolean; program?: Any };
@@ -49,13 +49,19 @@ async function route(ctx: Ctx, c: Any, path: string, model: string | null) {
 export function RoutingBody({ ctx }: { ctx: Ctx }) {
   const live = ctx.sys.core?.live;
   if (!live) return <div className="skeleton" />;
-  const programs = [...new Map((live.clients ?? []).flatMap((c: Any) => c.gateways ?? []).map((g: Any) => [g.id, g])).values()] as Any[];
+  // only what is on this machine: its harnesses, the programs behind the listeners found here (parts.tsx)
+  const clients = installedClients(ctx.sys.core);
+  const here = installedPrograms(ctx.sys.core);
+  const all = [...new Map((live.clients ?? []).flatMap((c: Any) => c.gateways ?? []).map((g: Any) => [g.id, g])).values()] as Any[];
+  const programs = all.filter((p) => here.has(p.id));
   const columns: { name: string; program?: Any; ways: Way[] }[] = [{ name: "Provider", ways: [{ path: "direct", seen: false }, { path: "lucidia", seen: true }] },
     ...programs.map((p) => ({ name: p.name, program: p, ways: [{ path: p.id, seen: false, program: p }, { path: `${p.id}+lucidia`, seen: true, program: p }] }))];
-  const listeners = listenerRows(ctx.sys.core!.settings.local_servers);
+  const listeners = listenerRows(ctx.sys.core!.settings.local_servers).filter((r) => r.id === "forward" || here.has(r.id));
+  const absent = leftOut([...(live.clients ?? []).filter((c: Any) => c.state === "not installed").map((c: Any) => c.name),
+    ...ctx.sys.core!.settings.local_servers.filter((s: Any) => !here.has(s.id)).map((s: Any) => s.name)]);
   return (
     <>
-      <Group title={<>Harnesses <span className="text-dense font-normal text-fog">{int(live.clients.length)}</span></>}>
+      <Group title={<>Harnesses <span className="text-dense font-normal text-fog">{int(clients.length)}</span></>}>
         <div className="overflow-x-auto pb-4">
           <table className="w-full border-collapse text-dense">
             <thead>
@@ -72,8 +78,9 @@ export function RoutingBody({ ctx }: { ctx: Ctx }) {
                 <th className="text-left">Model</th>
               </tr>
             </thead>
-            <tbody>{live.clients.map((c: Any) => <HarnessRow key={c.id} c={c} columns={columns} ctx={ctx} />)}</tbody>
+            <tbody>{clients.map((c: Any) => <HarnessRow key={c.id} c={c} columns={columns} ctx={ctx} />)}</tbody>
           </table>
+          {absent && <p className="m-0 px-3 pt-3 text-meta text-fog" title="Read at each refresh: a harness or a program installed later appears by itself">{absent}</p>}
         </div>
       </Group>
       <Group title="Listeners" end={<>{ctx.notes.switch && <span className="text-fog">{ctx.notes.switch}</span>}{ctx.errors.switch && <span className="text-off">{ctx.errors.switch}</span>}</>}>
@@ -215,6 +222,6 @@ export function routingInspector(ctx: Ctx, key: string) {
 }
 
 export const routingCount = (ctx: Ctx): [string, boolean] => {
-  const hs = (ctx.sys.core?.live?.clients ?? []).filter((c: Any) => c.state !== "not installed");
+  const hs = installedClients(ctx.sys.core);
   return [int(hs.length), hs.some((c: Any) => harnessState(ctx, c) === "problem")];
 };

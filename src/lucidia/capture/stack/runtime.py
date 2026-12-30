@@ -11,7 +11,7 @@ import socket
 from pathlib import Path, PurePath
 
 from ...parsers.local_server import LOCAL_SERVERS, LocalServer, is_this_machine, target_host
-from .base import local_json
+from .base import local_json, which
 
 PROC = Path("/proc")
 LISTEN = "0A"  # the state of a listening socket in /proc/net/tcp
@@ -229,10 +229,12 @@ def _connects(port: int) -> bool:
 
 
 def program(server: LocalServer, port: int, sockets: dict[int, list[tuple[str, int]]] | None = None,
-            proc: Path = PROC, ask=local_json) -> dict:
+            proc: Path = PROC, ask=local_json, find=which) -> dict:
     """One program behind a listener as System › Running shows it: state (running: it answers on its health path;
     unhealthy: something holds the port but does not answer so; stopped: nothing there), where it listens, its version,
-    where it runs."""
+    where it runs, and whether it is on this machine at all (`installed`: it answers, holds its port, a process of it
+    runs, or its program is on the PATH). The pages leave out a program that is not installed: nothing to show of it.
+    find: a program's name -> its path on the PATH, or None (shutil.which)."""
     sockets = listeners(proc) if sockets is None else sockets
     here = sockets.get(port, [])
     binds = sorted({shown_bind(a) for a, _ in here})
@@ -251,6 +253,7 @@ def program(server: LocalServer, port: int, sockets: dict[int, list[tuple[str, i
         if running:  # its process runs, on another port than the one LucidIA expects
             out["where"] = {**place(running[0], proc), "found_by": "a process with its name"}
             out["note"] = f"its process runs, but nothing answers on :{port}: it may listen on another port (settings › proxy)"
+    out["installed"] = holds or answers or out["where"] is not None or any(find(n) for n in server.processes)
     return out
 
 
@@ -266,7 +269,7 @@ def remote(server: LocalServer, host: str, port: int, ask=None) -> dict:
             "version": answer.get("version") if isinstance(answer, dict) and isinstance(answer.get("version"), str) else None,
             "where": {"kind": "remote", "how": f"remote call to {host}", "pid": None, "host": host,
                       "found_by": "its address in the settings: its process is not readable from here"},
-            "health": server.health}
+            "health": server.health, "installed": True}  # set to another machine in the settings: the owner says it is there
 
 
 def programs(opts: dict) -> list[dict]:

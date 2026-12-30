@@ -10,7 +10,7 @@ import { NONE, ago, int, when } from "@/lib/format";
 import { Fields, SectionTitle } from "@/shell/Shell";
 import { NetMap } from "./NetMap";
 import { RUNNING, exposedAddr, placeTip, placeWord } from "./netmap";
-import { DataReader, Head, Row, commandLines, follow, linesWith, serviceOf, valuesOf, type Any } from "./parts";
+import { DataReader, Head, Row, commandLines, follow, installedPrograms, leftOut, linesWith, serviceOf, valuesOf, type Any } from "./parts";
 import type { Ctx } from "./SystemPage";
 
 const SIZES: Record<string, { w: number; h: number }> = { S: { w: 0.85, h: 48 }, M: { w: 1, h: 48 }, L: { w: 1.2, h: 72 } };
@@ -56,9 +56,11 @@ export function RunningBody({ ctx }: { ctx: Ctx }) {
   // the map's input: a new one only when what it draws changes (the answers keep their identity while unchanged)
   const input = useMemo(() => (core?.rt ? {
     v: valuesOf(core, "proxy"), dashPort: valuesOf(core, "dashboard").port ?? null, live: core.live, rt: core.rt, harn: core.harn,
-    servers: core.settings.local_servers, size: { ...SIZES[size], ...(net ? { net } : {}) },
+    servers: core.settings.local_servers.filter((s: Any) => installedPrograms(core).has(s.id)), size: { ...SIZES[size], ...(net ? { net } : {}) },
   } : null), [core, size, net]);
   if (!input || !core) return <div className="skeleton" />;
+  const here = installedPrograms(core);
+  const absent = leftOut(core.rt.programs.filter((p: Any) => !here.has(p.id)).map((p: Any) => p.name));
   return (
     <>
       <div className="border-b border-line p-4">
@@ -67,7 +69,8 @@ export function RunningBody({ ctx }: { ctx: Ctx }) {
       <div className="[&_[role=row]]:min-h-8">
         <Head template={TEMPLATE} titles={["", "Program", "Kind", "State", "Address", "Place", "Version", "Since", ""]} />
         {core.rt.lucidia.map((p: Any) => <ProgramRow key={`lucidia:${p.id}`} p={p} own ctx={ctx} />)}
-        {core.rt.programs.map((p: Any) => <ProgramRow key={`program:${p.id}`} p={p} own={false} ctx={ctx} />)}
+        {core.rt.programs.filter((p: Any) => here.has(p.id)).map((p: Any) => <ProgramRow key={`program:${p.id}`} p={p} own={false} ctx={ctx} />)}
+        {absent && <p className="m-0 px-4 py-2 text-meta text-fog" title="Read at each refresh: a program installed or started later appears by itself">{absent}</p>}
       </div>
     </>
   );
@@ -181,7 +184,8 @@ export function programInspector(ctx: Ctx, key: string) {
 
 export const runningCount = (ctx: Ctx): [string, boolean] => {
   const rt = ctx.sys.core?.rt;
-  const all = [...(rt?.lucidia ?? []), ...(rt?.programs ?? [])];
+  const here = installedPrograms(ctx.sys.core);
+  const all = [...(rt?.lucidia ?? []), ...(rt?.programs ?? []).filter((p: Any) => here.has(p.id))];
   const own = new Set(rt?.lucidia ?? []);
   return [`${all.filter((p: Any) => p.state === "running").length}/${all.length}`, all.some((p: Any) => programState(p, own.has(p)) === "problem")];
 };

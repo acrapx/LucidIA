@@ -61,6 +61,7 @@ def stack_profile(conn: sqlite3.Connection, layer_matcher: LayerMatcher, label_m
     # wire. Those are on Stats (wire_profile).
     items = [i for i in _merge(scanned, observed) if i.family != "traffic"
              and not (i.family == "providers" and not _local(i.group, scanned))]
+    _shared_skills(items)
     wired = {i.group for i in items if i.family == "providers" and "api" in i.sources}  # providers seen on the wire
     gateway_wired = {i.group for i in items if i.family == "gateways" and "api" in i.sources}  # gateways seen on the wire
     for item in items:
@@ -98,6 +99,20 @@ def stack_profile(conn: sqlite3.Connection, layer_matcher: LayerMatcher, label_m
         used["last_at"] = max(filter(None, [used["last_at"], last.get(sid)]), default=None)
     return {"scan": {k: v for k, v in scan.items() if k != "items"} if scan else None, "observed": facts,
             "clients": known, "families": _families(items)}
+
+
+def _shared_skills(items: list[ProfileItem]) -> None:
+    """A skill several harnesses load from one folder (~/.agents/skills, or links to one repository of skills) stays an
+    item of each, as each decides whether to use it; each says which others load it too (detail.also_loaded_by)."""
+    by_path: dict[str, set[str]] = defaultdict(set)
+    skills = [i for i in items if i.kind == "skill" and "scan" in i.sources]
+    for i in skills:
+        for path in i.paths:
+            by_path[path].add(i.group)
+    for i in skills:
+        others = set().union(*(by_path[p] for p in i.paths)) - {i.group}
+        if others:
+            i.detail["also_loaded_by"] = sorted((c.name if (c := clients.get(g)) else g) for g in others)
 
 
 def _local(group: str, scanned: list[ProfileItem]) -> bool:

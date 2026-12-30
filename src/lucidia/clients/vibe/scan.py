@@ -10,7 +10,7 @@ import re
 import tomllib
 from pathlib import Path
 
-from ...capture.stack.base import HOME, existing, frontmatter, home, masked, mcp_item, which
+from ...capture.stack.base import HOME, existing, frontmatter, home, masked, mcp_item, skill_paths, which
 from ...contract.profile_contract import ProfileItem
 from . import log
 
@@ -99,7 +99,7 @@ def _skills(root: Path, config: dict) -> list[ProfileItem]:
             seen.add(name)
             status = "shadowed" if shadowed else _switched(name, config.get("enabled_skills"), config.get("disabled_skills"))
             items.append(ProfileItem("extensions", GROUP, "skill", name, ["scan"], section="user", scope=f"user {where}",
-                                     status=status, paths=[home(file.parent)],
+                                     status=status, paths=skill_paths(file.parent),
                                      summary=" ".join(str(meta.get("description") or "").split())[:160] or None,
                                      detail={"aliases": [file.parent.name] if file.parent.name != name else []}))
     return items

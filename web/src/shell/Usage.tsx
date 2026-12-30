@@ -169,7 +169,8 @@ export function UsageStrip() {
         </div>
       </PopoverAnchor>
       <PopoverContent align="end" sideOffset={8} className="w-[30rem] max-w-[calc(100vw-2rem)] overflow-hidden p-0">
-        {data.providers.filter((p) => p.strip || p.cost).map((p) => <Detail key={p.id} p={p} accent={accent(p.id)} focused={p.id === focus} />)}
+        {/* only the providers used this month: a priced provider with no call (one not used on this machine) is left out */}
+        {data.providers.filter((p) => p.strip || p.tokens.month.new > 0 || p.tokens.month.cache_read > 0).map((p) => <Detail key={p.id} p={p} accent={accent(p.id)} focused={p.id === focus} />)}
         <p className="m-0 border-t border-line px-4 py-2 text-meta text-fog">Computed from the calls stored here. Tokens: input, cache writes and output; cache reads apart. Today and the month are local; 7 days is the last 168 hours.</p>
       </PopoverContent>
     </Popover>
